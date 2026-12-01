@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 
 public class PlayerCursor : MonoBehaviour
 {
+    [SerializeField] private PlayerController player;
+
     private GameObject currentBlock;
 
     private float nextUse;
@@ -42,8 +44,9 @@ public class PlayerCursor : MonoBehaviour
 
         BlockEntity be = spawned.GetComponent<BlockEntity>();
 
+        be.SetPlayer(this.player);
         be.SetTheme(this.theme);
-        be.SetLevel(Random.Range(0, this.theme.maxLevel));
+        be.level = Random.Range(0, this.theme.maxLevel / 3);
 
         be.Lock();
         be.DisableCollision();
@@ -67,6 +70,8 @@ public class PlayerCursor : MonoBehaviour
 
         be.EnableCollision();
         be.Unlock();
+
+        this.player.AddScore((int)(100f * ((float)(be.level + 1) / (float)(this.theme.maxLevel + 1))));
 
         this.currentBlock = null;
     }

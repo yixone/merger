@@ -4,15 +4,16 @@ using UnityEngine;
 public class BlockEntity : MonoBehaviour
 {
     private const float MIN_SCALE = 0.75f;
-    private const float MAX_SCALE = 2.5f;
+    private const float MAX_SCALE = 2.85f;
 
     private const float MIN_MASS = 5f;
-    private const float MAX_MASS = 50f;
+    private const float MAX_MASS = 100f;
 
-    [SerializeField] private int level = 0;
+    public int level = 0;
 
     private bool isLocked = false;
 
+    private PlayerController player;
     private ThemeData theme;
 
     [SerializeField] private GameObject collision;
@@ -30,17 +31,11 @@ public class BlockEntity : MonoBehaviour
         SpriteRenderer sr = this.GetComponentInChildren<SpriteRenderer>();
         sr.sprite = this.theme.spriteForLvl(this.level);
 
-        ParticleSystem ps = this.mergeParticle.GetComponent<ParticleSystem>();
-        ParticleSystem.MainModule psM = ps.main;
-        psM.startColor = this.theme.colorForLvl(this.level);
-
-        float levelFactor = (float)this.level / (float)this.theme.maxLevel;
-
-        float scale = MIN_SCALE + ((MAX_SCALE - MIN_SCALE) * levelFactor);
+        float scale = MIN_SCALE + ((MAX_SCALE - MIN_SCALE) * this.lvlFactor);
         this.transform.localScale = new Vector3(scale, scale, 1);
 
         Rigidbody2D rb = this.GetComponent<Rigidbody2D>();
-        rb.mass = MIN_MASS + ((MAX_MASS - MIN_MASS) * (float)System.Math.Pow(levelFactor, 2));
+        rb.mass = MIN_MASS + ((MAX_MASS - MIN_MASS) * (float)System.Math.Pow(this.lvlFactor, 2));
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -67,12 +62,19 @@ public class BlockEntity : MonoBehaviour
 
         BlockEntity be = spawned.GetComponent<BlockEntity>();
         be.theme = this.theme;
+        be.player = this.player;
         be.level = this.level + 1;
         be.isLocked = false;
 
+        this.player.AddScore((int)(250f * be.lvlFactor));
+
         be.EnableCollision();
 
-        Instantiate(this.mergeParticle, meanPos, Quaternion.identity, this.transform.parent);
+        GameObject particles = Instantiate(this.mergeParticle, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
+
+        ParticleSystem ps = particles.GetComponent<ParticleSystem>();
+        ParticleSystem.MainModule psM = ps.main;
+        psM.startColor = this.theme.colorForLvl(this.level);
 
         be.enabled = true;
 
@@ -95,9 +97,9 @@ public class BlockEntity : MonoBehaviour
         this.theme = theme;
     }
 
-    public void SetLevel(int level)
+    public void SetPlayer(PlayerController player)
     {
-        this.level = level;
+        this.player = player;
     }
 
     public void Lock()
@@ -108,5 +110,13 @@ public class BlockEntity : MonoBehaviour
     public void Unlock()
     {
         this.isLocked = false;
+    }
+
+    public float lvlFactor
+    {
+        get
+        {
+            return (float)this.level / (float)this.theme.maxLevel;
+        }
     }
 }
