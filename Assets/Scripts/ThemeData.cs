@@ -1,0 +1,36 @@
+using System;
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "themeData", menuName = "Data/themeData")]
+public class ThemeData: ScriptableObject
+{
+    public GameObject block;
+    public ThemeDataItem[] items = new ThemeDataItem[10];
+
+    public string nameRu = "Новая тема";
+    public string nameEn = "New theme";
+
+    public int maxLevel
+    {
+        get {
+            return this.items.Length - 1;
+        }
+    }
+
+    public Sprite spriteForLvl(int lvl) 
+    {
+        return this.items[lvl].sprite;
+    }
+
+    public Color colorForLvl(int lvl) 
+    {
+        return this.items[lvl].color;
+    }
+}
+
+[Serializable]
+public class ThemeDataItem
+{
+    public Color color;
+    public Sprite sprite;
+}

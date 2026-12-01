@@ -3,41 +3,44 @@ using UnityEngine;
 
 public class BlockEntity : MonoBehaviour
 {
-    public int level = 1;
-    public int maxLevel = 15;
+    private const float MIN_SCALE = 0.75f;
+    private const float MAX_SCALE = 2.5f;
 
-    public float startSize = 0.15f;
+    private const float MIN_MASS = 5f;
+    private const float MAX_MASS = 50f;
 
-    public float scaleFactor = 1f;
-    public float maxScaleFactor = 2f;
+    [SerializeField] private int level = 0;
 
-    public float startMass = 1f;
+    private bool isLocked = false;
 
-    public bool isLocked = false;
+    private ThemeData theme;
 
-    [SerializeField]
-    private GameObject collision;
+    [SerializeField] private GameObject collision;
 
-    [SerializeField]
-    private Object mergeParticle;
+    [SerializeField] private Object mergeParticle;
 
     void Start()
     {
-        if (this.level >= this.maxLevel)
+        if (this.level > this.theme.maxLevel)
         {
             Destroy(this.gameObject);
             return;
         }
 
-        this.EnableCollision();
+        SpriteRenderer sr = this.GetComponentInChildren<SpriteRenderer>();
+        sr.sprite = this.theme.spriteForLvl(this.level);
 
-        float scaleFactor = this.scaleFactor + ((this.level / this.maxLevel) * this.maxScaleFactor);
+        ParticleSystem ps = this.mergeParticle.GetComponent<ParticleSystem>();
+        ParticleSystem.MainModule psM = ps.main;
+        psM.startColor = this.theme.colorForLvl(this.level);
 
-        float size = this.startSize + (this.startSize * this.level * scaleFactor);
-        this.transform.localScale = new Vector3(size, size, 1);
+        float levelFactor = (float)this.level / (float)this.theme.maxLevel;
+
+        float scale = MIN_SCALE + ((MAX_SCALE - MIN_SCALE) * levelFactor);
+        this.transform.localScale = new Vector3(scale, scale, 1);
 
         Rigidbody2D rb = this.GetComponent<Rigidbody2D>();
-        if (rb != null) { rb.mass = this.startMass * (this.level * 1.25f); }
+        rb.mass = MIN_MASS + ((MAX_MASS - MIN_MASS) * (float)System.Math.Pow(levelFactor, 2));
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -50,7 +53,7 @@ public class BlockEntity : MonoBehaviour
         this.isLocked = true;
 
         BlockEntity n = collision.GetComponent<BlockEntity>();
-        if (n == null || n.isLocked || n.level != this.level || n.level + 1 >= this.maxLevel)
+        if (n == null || n.isLocked || n.level != this.level || n.level + 1 > this.theme.maxLevel)
         {
             this.isLocked = false;
             return;
@@ -60,17 +63,16 @@ public class BlockEntity : MonoBehaviour
 
         Vector3 meanPos = new Vector3((this.transform.position.x + n.transform.position.x) / 2, (this.transform.position.y + n.transform.position.y) / 2, 1);
 
-        Object obj = this.GetComponent<Object>();
+        GameObject spawned = Instantiate(this.theme.block, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
 
-        BlockEntity be = obj.GetComponent<BlockEntity>();
-        be = this;
+        BlockEntity be = spawned.GetComponent<BlockEntity>();
+        be.theme = this.theme;
+        be.level = this.level + 1;
         be.isLocked = false;
-        be.level += 1;
 
         be.EnableCollision();
 
         Instantiate(this.mergeParticle, meanPos, Quaternion.identity, this.transform.parent);
-        Instantiate(obj, meanPos, Quaternion.identity, this.transform.parent);
 
         be.enabled = true;
 
@@ -86,5 +88,25 @@ public class BlockEntity : MonoBehaviour
     public void DisableCollision()
     {
         this.collision.SetActive(false);
+    }
+
+    public void SetTheme(ThemeData theme)
+    {
+        this.theme = theme;
+    }
+
+    public void SetLevel(int level)
+    {
+        this.level = level;
+    }
+
+    public void Lock()
+    {
+        this.isLocked = true;
+    }
+
+    public void Unlock()
+    {
+        this.isLocked = false;
     }
 }

@@ -4,12 +4,11 @@ using UnityEngine.InputSystem;
 
 public class PlayerCursor : MonoBehaviour
 {
-    [SerializeField]
-    private Object blockPrefab;
-
     private GameObject currentBlock;
 
     private float nextUse;
+
+    public ThemeData theme;
 
     void Start()
     {
@@ -22,30 +21,36 @@ public class PlayerCursor : MonoBehaviour
         {
             if (Time.time < nextUse) { return; }
 
-            this.nextUse = Time.time + 0.15f;
+            this.nextUse = Time.time + 0.25f;
 
             this.DropCurrentBlock();
             this.SpawnNextBlock();
         }
 
+        this.HandleMove();
+    }
+
+    void HandleMove()
+    {
         Vector2 nPos = (Vector2)Camera.main.ScreenToWorldPoint(Mouse.current.position.value);
         this.transform.position = new Vector3(nPos.x, this.transform.position.y, this.transform.position.z);
     }
 
     void SpawnNextBlock()
-    {
-        Object obj = this.blockPrefab;
+    {    
+        GameObject spawned = Instantiate(this.theme.block, this.transform.position, Quaternion.identity, this.transform) as GameObject;
 
-        BlockEntity be = obj.GetComponent<BlockEntity>();
-        be.isLocked = true;
-        be.level = Random.Range(1, be.maxLevel / 3);
+        BlockEntity be = spawned.GetComponent<BlockEntity>();
 
-        Rigidbody2D rb = obj.GetComponent<Rigidbody2D>();
-        rb.bodyType = RigidbodyType2D.Static;
+        be.SetTheme(this.theme);
+        be.SetLevel(Random.Range(0, this.theme.maxLevel));
 
+        be.Lock();
         be.DisableCollision();
 
-        GameObject spawned = Instantiate(obj, this.transform.position, Quaternion.identity, this.transform) as GameObject;
+        Rigidbody2D rb = spawned.GetComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Static;
+
         this.currentBlock = spawned;
     }
 
@@ -56,17 +61,13 @@ public class PlayerCursor : MonoBehaviour
         this.currentBlock.transform.parent = this.transform.parent;
 
         BlockEntity be = this.currentBlock.GetComponent<BlockEntity>();
-        if (be == null) { return; }
-
-        be.EnableCollision();
 
         Rigidbody2D rb = this.currentBlock.GetComponent<Rigidbody2D>();
-        if (rb == null) { return; }
-
         rb.bodyType = RigidbodyType2D.Dynamic;
-        be.isLocked = false;
 
-        
+        be.EnableCollision();
+        be.Unlock();
+
         this.currentBlock = null;
     }
 }

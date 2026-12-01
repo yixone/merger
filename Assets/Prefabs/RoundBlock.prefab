@@ -44,7 +44,7 @@ Rigidbody2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1219076094629670598}
-  m_BodyType: 2
+  m_BodyType: 0
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
@@ -75,13 +75,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9cb6c7ce0510c484e9fad01c77c0d956, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockData
-  level: 1
-  maxLevel: 10
-  startSize: 0.15
-  scaleFactor: 1
-  maxScaleFactor: 5
-  startMass: 10
-  isLocked: 1
+  level: 0
   collision: {fileID: 7960354251222707626}
   mergeParticle: {fileID: 1650927365978700435, guid: eca4e32a6a822d442bdcb5b72a6ab6be, type: 3}
 --- !u!58 &9161379176021915876
@@ -131,7 +125,7 @@ GameObject:
   - component: {fileID: 7486022285896859867}
   - component: {fileID: 6828498376338365496}
   m_Layer: 0
-  m_Name: Circle
+  m_Name: Sprite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
