@@ -13,7 +13,10 @@ public class BlockEntity : MonoBehaviour
 
     public float startMass = 1f;
 
-    private bool isLocked = false;
+    public bool isLocked = false;
+
+    [SerializeField]
+    private GameObject collision;
 
     void Start()
     {
@@ -23,6 +26,8 @@ public class BlockEntity : MonoBehaviour
             return;
         }
 
+        this.EnableCollision();
+
         float scaleFactor = this.scaleFactor + ((this.level / this.maxLevel) * this.maxScaleFactor);
 
         float size = this.startSize + (this.startSize * this.level * scaleFactor);
@@ -30,11 +35,6 @@ public class BlockEntity : MonoBehaviour
 
         Rigidbody2D rb = this.GetComponent<Rigidbody2D>();
         if (rb != null) { rb.mass = this.startMass * (this.level * 1.25f); }
-    }
-
-    void Update()
-    {
-        
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -47,7 +47,7 @@ public class BlockEntity : MonoBehaviour
         this.isLocked = true;
 
         BlockEntity n = collision.GetComponent<BlockEntity>();
-        if (n == null || n.isLocked || n.level != this.level)
+        if (n == null || n.isLocked || n.level != this.level || n.level +1 > this.maxLevel)
         {
             this.isLocked = false;
             return;
@@ -55,17 +55,32 @@ public class BlockEntity : MonoBehaviour
 
         n.isLocked = true;
 
-
         Vector3 meanPos = new Vector3((this.transform.position.x + n.transform.position.x) / 2, (this.transform.position.y + n.transform.position.y) / 2, 1);
+
         Object obj = this.GetComponent<Object>();
+
         BlockEntity be = obj.GetComponent<BlockEntity>();
         be = this;
         be.isLocked = false;
         be.level += 1;
 
-        Object spawned = Instantiate(obj, meanPos, Quaternion.identity, this.transform.root);
+        be.EnableCollision();
+
+        Instantiate(obj, meanPos, Quaternion.identity, this.transform.parent);
+
+        be.enabled = true;
 
         Destroy(n.gameObject);
         Destroy(this.gameObject);
+    }
+    
+    public void EnableCollision()
+    {
+        this.collision.SetActive(true);
+    }
+
+    public void DisableCollision()
+    {
+        this.collision.SetActive(false);
     }
 }
