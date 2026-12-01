@@ -59,7 +59,7 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 2
+  m_Interpolate: 1
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 0
@@ -75,14 +75,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9cb6c7ce0510c484e9fad01c77c0d956, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockData
-  level: 2
-  maxLevel: 5
+  level: 1
+  maxLevel: 10
   startSize: 0.15
   scaleFactor: 1
-  maxScaleFactor: 3
-  startMass: 1
+  maxScaleFactor: 5
+  startMass: 10
   isLocked: 1
   collision: {fileID: 7960354251222707626}
+  mergeParticle: {fileID: 1650927365978700435, guid: eca4e32a6a822d442bdcb5b72a6ab6be, type: 3}
 --- !u!58 &9161379176021915876
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -118,7 +119,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.51
+  m_Radius: 0.52
 --- !u!1 &1832833562314788317
 GameObject:
   m_ObjectHideFlags: 0

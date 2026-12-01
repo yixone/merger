@@ -18,6 +18,9 @@ public class BlockEntity : MonoBehaviour
     [SerializeField]
     private GameObject collision;
 
+    [SerializeField]
+    private Object mergeParticle;
+
     void Start()
     {
         if (this.level >= this.maxLevel)
@@ -47,7 +50,7 @@ public class BlockEntity : MonoBehaviour
         this.isLocked = true;
 
         BlockEntity n = collision.GetComponent<BlockEntity>();
-        if (n == null || n.isLocked || n.level != this.level || n.level +1 > this.maxLevel)
+        if (n == null || n.isLocked || n.level != this.level || n.level + 1 >= this.maxLevel)
         {
             this.isLocked = false;
             return;
@@ -66,6 +69,7 @@ public class BlockEntity : MonoBehaviour
 
         be.EnableCollision();
 
+        Instantiate(this.mergeParticle, meanPos, Quaternion.identity, this.transform.parent);
         Instantiate(obj, meanPos, Quaternion.identity, this.transform.parent);
 
         be.enabled = true;

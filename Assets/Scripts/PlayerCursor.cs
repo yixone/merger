@@ -27,6 +27,9 @@ public class PlayerCursor : MonoBehaviour
             this.DropCurrentBlock();
             this.SpawnNextBlock();
         }
+
+        Vector2 nPos = (Vector2)Camera.main.ScreenToWorldPoint(Mouse.current.position.value);
+        this.transform.position = new Vector3(nPos.x, this.transform.position.y, this.transform.position.z);
     }
 
     void SpawnNextBlock()
@@ -35,20 +38,22 @@ public class PlayerCursor : MonoBehaviour
 
         BlockEntity be = obj.GetComponent<BlockEntity>();
         be.isLocked = true;
-        be.level = Random.Range(1, be.maxLevel);
+        be.level = Random.Range(1, be.maxLevel / 3);
 
         Rigidbody2D rb = obj.GetComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Static;
 
         be.DisableCollision();
 
-        GameObject spawned = Instantiate(obj, this.transform.position, Quaternion.identity, this.transform.parent) as GameObject;
+        GameObject spawned = Instantiate(obj, this.transform.position, Quaternion.identity, this.transform) as GameObject;
         this.currentBlock = spawned;
     }
 
     void DropCurrentBlock()
     { 
         if (this.currentBlock == null) { return; }
+
+        this.currentBlock.transform.parent = this.transform.parent;
 
         BlockEntity be = this.currentBlock.GetComponent<BlockEntity>();
         if (be == null) { return; }
