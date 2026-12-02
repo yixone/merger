@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 
 public class PlayerCursor : MonoBehaviour
 {
+    private const float cooldown = 0.25f;
+
     [SerializeField] private PlayerController player;
 
     private GameObject currentBlock;
@@ -29,17 +31,19 @@ public class PlayerCursor : MonoBehaviour
             return;
         }
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            if (Time.time < nextUse) { return; }
+        this.HandleMove();
 
-            this.nextUse = Time.time + 0.15f;
+        if (Time.time < nextUse) { return; }
 
-            this.DropCurrentBlock();
+        if (this.currentBlock == null) {
             this.SpawnNextBlock();
         }
 
-        this.HandleMove();
+        if (Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            this.nextUse = Time.time + cooldown;
+            this.DropCurrentBlock();
+        }
     }
 
     void HandleMove()
