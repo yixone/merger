@@ -53,7 +53,7 @@ public class PlayerCursor : MonoBehaviour
 
         if (this.currentBlock != null)
         {
-            this.limiterShift = this.currentBlock.transform.localScale.x / 2;
+            this.limiterShift = Mathf.Lerp(this.limiterShift, this.currentBlock.transform.localScale.x / 2, Time.deltaTime * 25f);
         }
 
         float xPos = System.Math.Clamp(mousePos.x, this.cursorLimiterL.position.x + this.limiterShift, this.cursorLimiterR.position.x - this.limiterShift);

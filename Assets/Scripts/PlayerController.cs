@@ -13,6 +13,10 @@ public class PlayerController : MonoBehaviour
 
     public bool isDefeated { get; private set; }
 
+    [Header("Defeat screen")]
+    [SerializeField] private GameObject defeatScreen;
+    [SerializeField] private Text defeatScoreText;
+
     public void AddScore(int score)
     {
         this.score += score;
@@ -30,7 +34,9 @@ public class PlayerController : MonoBehaviour
 
     public void Defeat()
     {
-        Debug.LogError("DEFEATED!");
         this.isDefeated = true;
+
+        this.defeatScreen.SetActive(true);
+        this.defeatScoreText.text = this.score.ToString();
     }
 }
