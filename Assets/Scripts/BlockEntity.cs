@@ -9,15 +9,15 @@ public class BlockEntity : MonoBehaviour
     private const float MIN_MASS = 5f;
     private const float MAX_MASS = 100f;
 
+    [Header("Global data")]
     public int level = 0;
-
     private bool isLocked = false;
-
     private PlayerController player;
+    private Vector2 prevPos;
 
+    [Header("Components refs")]
     [SerializeField] private GameObject collision;
 
-    private Vector2 prevPos;
 
     void Start()
     {

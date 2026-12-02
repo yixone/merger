@@ -3,19 +3,21 @@ using UnityEngine.UI;
 
 public class PlayerController : MonoBehaviour
 {
+    [Header("Player globals")]
     [SerializeField] private int score = 0;
-
-    [SerializeField] private Text scoreText;
-
-    [SerializeField] private Transform bound;
-
     public ThemeData theme;
 
-    public bool isDefeated { get; private set; }
+    [Header("Ui")]
+    [SerializeField] private Text scoreText;
 
-    [Header("Defeat screen")]
+    [Header("Ui/Defeat screen")]
     [SerializeField] private GameObject defeatScreen;
     [SerializeField] private Text defeatScoreText;
+
+    [Header("Map")]
+    [SerializeField] private Transform bound;
+
+    public bool isDefeated { get; private set; }
 
     public void AddScore(int score)
     {
@@ -38,5 +40,7 @@ public class PlayerController : MonoBehaviour
 
         this.defeatScreen.SetActive(true);
         this.defeatScoreText.text = this.score.ToString();
+
+        this.scoreText.gameObject.SetActive(false);
     }
 }
