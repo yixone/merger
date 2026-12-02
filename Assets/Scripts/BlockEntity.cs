@@ -40,9 +40,9 @@ public class BlockEntity : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (isLocked || this.player.isDefeated) return;
+        if (this.transform.position.y <= this.player.upperBound - (this.transform.localScale.y / 4)) return;
 
-        if (this.transform.position.y <= this.player.upperBound) return;
+        if (isLocked || this.player.isDefeated) return;
 
         //Rigidbody2D rb = this.GetComponent<Rigidbody2D>();
         //if (rb.linearVelocityX != 0 || rb.linearVelocityY != 0) return;
@@ -55,6 +55,8 @@ public class BlockEntity : MonoBehaviour
 
         if (this.prevPos == (Vector2)this.transform.position) {
             this.player.Defeat();
+            SpriteRenderer sr = this.GetComponentInChildren<SpriteRenderer>();
+            sr.color = Color.softRed;
             Instantiate(this.player.theme.defeatParticle, this.transform);
         }
 
