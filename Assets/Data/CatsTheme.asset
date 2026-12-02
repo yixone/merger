@@ -27,3 +27,5 @@ MonoBehaviour:
   bgColor: {r: 0.9716981, g: 0.90282816, b: 0.8204432, a: 1}
   nameRu: "\u041A\u043E\u0442\u044B"
   nameEn: Cats
+  mergeParticle: {fileID: 1650927365978700435, guid: eca4e32a6a822d442bdcb5b72a6ab6be, type: 3}
+  defeatParticle: {fileID: 0}

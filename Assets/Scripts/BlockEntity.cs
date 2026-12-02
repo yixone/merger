@@ -14,28 +14,50 @@ public class BlockEntity : MonoBehaviour
     private bool isLocked = false;
 
     private PlayerController player;
-    private ThemeData theme;
 
     [SerializeField] private GameObject collision;
 
-    [SerializeField] private Object mergeParticle;
+    private Vector2 prevPos;
 
     void Start()
     {
-        if (this.level > this.theme.maxLevel)
+        if (this.level > this.player.theme.maxLevel)
         {
             Destroy(this.gameObject);
             return;
         }
 
         SpriteRenderer sr = this.GetComponentInChildren<SpriteRenderer>();
-        sr.sprite = this.theme.spriteForLvl(this.level);
+        sr.sprite = this.player.theme.spriteForLvl(this.level);
 
         float scale = MIN_SCALE + ((MAX_SCALE - MIN_SCALE) * this.lvlFactor);
         this.transform.localScale = new Vector3(scale, scale, 1);
 
         Rigidbody2D rb = this.GetComponent<Rigidbody2D>();
         rb.mass = MIN_MASS + ((MAX_MASS - MIN_MASS) * (float)System.Math.Pow(this.lvlFactor, 2));
+    }
+
+
+    private void FixedUpdate()
+    {
+        if (isLocked || this.player.isDefeated) return;
+
+        if (this.transform.position.y <= this.player.upperBound) return;
+
+        Rigidbody2D rb = this.GetComponent<Rigidbody2D>();
+        if (rb.linearVelocityX != 0 || rb.linearVelocityY != 0) return;
+
+        if (this.prevPos == null)
+        {
+            this.prevPos = this.transform.position;
+            return;
+        }
+
+        if (this.prevPos == (Vector2)this.transform.position) {
+            this.player.Defeat();
+        }
+
+        this.prevPos = this.transform.position;
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -48,7 +70,7 @@ public class BlockEntity : MonoBehaviour
         this.isLocked = true;
 
         BlockEntity n = collision.GetComponent<BlockEntity>();
-        if (n == null || n.isLocked || n.level != this.level || n.level + 1 > this.theme.maxLevel)
+        if (n == null || n.isLocked || n.level != this.level || n.level + 1 > this.player.theme.maxLevel)
         {
             this.isLocked = false;
             return;
@@ -58,10 +80,9 @@ public class BlockEntity : MonoBehaviour
 
         Vector3 meanPos = new Vector3((this.transform.position.x + n.transform.position.x) / 2, (this.transform.position.y + n.transform.position.y) / 2, 1);
 
-        GameObject spawned = Instantiate(this.theme.block, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
+        GameObject spawned = Instantiate(this.player.theme.block, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
 
         BlockEntity be = spawned.GetComponent<BlockEntity>();
-        be.theme = this.theme;
         be.player = this.player;
         be.level = this.level + 1;
         be.isLocked = false;
@@ -70,11 +91,11 @@ public class BlockEntity : MonoBehaviour
 
         be.EnableCollision();
 
-        GameObject particles = Instantiate(this.mergeParticle, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
+        GameObject particles = Instantiate(this.player.theme.mergeParticle, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
 
         ParticleSystem ps = particles.GetComponent<ParticleSystem>();
         ParticleSystem.MainModule psM = ps.main;
-        psM.startColor = this.theme.colorForLvl(this.level);
+        psM.startColor = this.player.theme.colorForLvl(this.level);
 
         be.enabled = true;
 
@@ -90,11 +111,6 @@ public class BlockEntity : MonoBehaviour
     public void DisableCollision()
     {
         this.collision.SetActive(false);
-    }
-
-    public void SetTheme(ThemeData theme)
-    {
-        this.theme = theme;
     }
 
     public void SetPlayer(PlayerController player)
@@ -116,7 +132,7 @@ public class BlockEntity : MonoBehaviour
     {
         get
         {
-            return (float)this.level / (float)this.theme.maxLevel;
+            return (float)this.level / (float)this.player.theme.maxLevel;
         }
     }
 }

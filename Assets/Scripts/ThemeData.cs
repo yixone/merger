@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "themeData", menuName = "Data/themeData")]
@@ -11,6 +10,9 @@ public class ThemeData: ScriptableObject
 
     public string nameRu = "Новая тема";
     public string nameEn = "New theme";
+
+    public Object mergeParticle;
+    public Object defeatParticle;
 
     public int maxLevel
     {
@@ -38,7 +40,7 @@ public class ThemeData: ScriptableObject
     }
 }
 
-[Serializable]
+[System.Serializable]
 public class ThemeDataItem
 {
     public Color color;

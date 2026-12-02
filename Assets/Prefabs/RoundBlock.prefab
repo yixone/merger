@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8327848756160742072}
   - component: {fileID: 4565843884832391555}
   - component: {fileID: 9161379176021915876}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: RoundBlock
   m_TagString: Untagged
   m_Icon: {fileID: 0}

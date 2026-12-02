@@ -24,11 +24,16 @@ public class PlayerCursor : MonoBehaviour
 
     void Update() 
     {
+        if (this.player.isDefeated) {
+            if (this.currentBlock != null) Destroy(this.currentBlock);
+            return;
+        }
+
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
             if (Time.time < nextUse) { return; }
 
-            this.nextUse = Time.time + 0.25f;
+            this.nextUse = Time.time + 0.15f;
 
             this.DropCurrentBlock();
             this.SpawnNextBlock();
@@ -51,9 +56,7 @@ public class PlayerCursor : MonoBehaviour
         GameObject spawned = Instantiate(this.theme.block, this.transform.position, Quaternion.identity, this.transform) as GameObject;
 
         BlockEntity be = spawned.GetComponent<BlockEntity>();
-
         be.SetPlayer(this.player);
-        be.SetTheme(this.theme);
         be.level = Random.Range(0, this.theme.randomLvlMax);
 
         be.Lock();
