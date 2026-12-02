@@ -44,8 +44,8 @@ public class BlockEntity : MonoBehaviour
 
         if (this.transform.position.y <= this.player.upperBound) return;
 
-        Rigidbody2D rb = this.GetComponent<Rigidbody2D>();
-        if (rb.linearVelocityX != 0 || rb.linearVelocityY != 0) return;
+        //Rigidbody2D rb = this.GetComponent<Rigidbody2D>();
+        //if (rb.linearVelocityX != 0 || rb.linearVelocityY != 0) return;
 
         if (this.prevPos == null)
         {
@@ -55,6 +55,7 @@ public class BlockEntity : MonoBehaviour
 
         if (this.prevPos == (Vector2)this.transform.position) {
             this.player.Defeat();
+            Instantiate(this.player.theme.defeatParticle, this.transform);
         }
 
         this.prevPos = this.transform.position;

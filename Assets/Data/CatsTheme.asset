@@ -28,4 +28,4 @@ MonoBehaviour:
   nameRu: "\u041A\u043E\u0442\u044B"
   nameEn: Cats
   mergeParticle: {fileID: 1650927365978700435, guid: eca4e32a6a822d442bdcb5b72a6ab6be, type: 3}
-  defeatParticle: {fileID: 0}
+  defeatParticle: {fileID: 5144169143036909255, guid: e541d0fb39e8911419db2ecffe2e61e8, type: 3}
