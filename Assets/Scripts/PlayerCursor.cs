@@ -9,6 +9,7 @@ public class PlayerCursor : MonoBehaviour
     [SerializeField] private PlayerController player;
 
     private GameObject currentBlock;
+    private float limiterShift;
 
     private float nextUse;
 
@@ -50,7 +51,12 @@ public class PlayerCursor : MonoBehaviour
     {
         Vector2 mousePos = (Vector2)Camera.main.ScreenToWorldPoint(Mouse.current.position.value);
 
-        float xPos = System.Math.Clamp(mousePos.x, this.cursorLimiterL.position.x, this.cursorLimiterR.position.x);
+        if (this.currentBlock != null)
+        {
+            this.limiterShift = this.currentBlock.transform.localScale.x / 2;
+        }
+
+        float xPos = System.Math.Clamp(mousePos.x, this.cursorLimiterL.position.x + this.limiterShift, this.cursorLimiterR.position.x - this.limiterShift);
 
         this.transform.position = new Vector3(xPos, this.transform.position.y, this.transform.position.z);
     }
