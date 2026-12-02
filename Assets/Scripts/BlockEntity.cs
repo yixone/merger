@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class BlockEntity : MonoBehaviour
 {
-    private const float MIN_SCALE = 0.75f;
-    private const float MAX_SCALE = 2.85f;
+    private const float MIN_SCALE = 0.5f;
+    private const float MAX_SCALE = 2.75f;
 
     private const float MIN_MASS = 5f;
     private const float MAX_MASS = 100f;

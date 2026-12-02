@@ -12,8 +12,13 @@ public class PlayerCursor : MonoBehaviour
 
     public ThemeData theme;
 
+    [SerializeField] private Transform cursorLimiterL;
+    [SerializeField] private Transform cursorLimiterR;
+
     void Start()
     {
+        Camera.main.backgroundColor = this.theme.bgColor;
+
         this.SpawnNextBlock();
     }
 
@@ -34,8 +39,11 @@ public class PlayerCursor : MonoBehaviour
 
     void HandleMove()
     {
-        Vector2 nPos = (Vector2)Camera.main.ScreenToWorldPoint(Mouse.current.position.value);
-        this.transform.position = new Vector3(nPos.x, this.transform.position.y, this.transform.position.z);
+        Vector2 mousePos = (Vector2)Camera.main.ScreenToWorldPoint(Mouse.current.position.value);
+
+        float xPos = System.Math.Clamp(mousePos.x, this.cursorLimiterL.position.x, this.cursorLimiterR.position.x);
+
+        this.transform.position = new Vector3(xPos, this.transform.position.y, this.transform.position.z);
     }
 
     void SpawnNextBlock()
@@ -46,7 +54,7 @@ public class PlayerCursor : MonoBehaviour
 
         be.SetPlayer(this.player);
         be.SetTheme(this.theme);
-        be.level = Random.Range(0, this.theme.maxLevel / 3);
+        be.level = Random.Range(0, this.theme.randomLvlMax);
 
         be.Lock();
         be.DisableCollision();

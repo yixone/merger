@@ -7,6 +7,8 @@ public class ThemeData: ScriptableObject
     public GameObject block;
     public ThemeDataItem[] items = new ThemeDataItem[10];
 
+    public Color bgColor;
+
     public string nameRu = "Новая тема";
     public string nameEn = "New theme";
 
@@ -14,6 +16,14 @@ public class ThemeData: ScriptableObject
     {
         get {
             return this.items.Length - 1;
+        }
+    }
+
+    public int randomLvlMax
+    {
+        get
+        {
+            return this.maxLevel / 2;
         }
     }
 
