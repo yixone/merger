@@ -40,7 +40,7 @@ public class BlockEntity : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (this.transform.position.y <= this.player.upperBound - (this.transform.localScale.y / 4)) return;
+        if (this.transform.position.y <= this.player.upperBound - (this.transform.localScale.y / 3)) return;
 
         if (isLocked || this.player.isDefeated) return;
 
@@ -73,7 +73,7 @@ public class BlockEntity : MonoBehaviour
         this.isLocked = true;
 
         BlockEntity n = collision.GetComponent<BlockEntity>();
-        if (n == null || n.isLocked || n.level != this.level || n.level + 1 > this.player.theme.maxLevel)
+        if (n == null || n.isLocked || n.level != this.level)
         {
             this.isLocked = false;
             return;
@@ -83,24 +83,26 @@ public class BlockEntity : MonoBehaviour
 
         Vector3 meanPos = new Vector3((this.transform.position.x + n.transform.position.x) / 2, (this.transform.position.y + n.transform.position.y) / 2, 1);
 
-        GameObject spawned = Instantiate(this.player.theme.block, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
+        float nLvlFactor = (float)(n.level + 1) / (float)this.player.theme.maxLevel;
+        if (n.level + 1 <= this.player.theme.maxLevel)
+        {
+            GameObject spawned = Instantiate(this.player.theme.block, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
 
-        BlockEntity be = spawned.GetComponent<BlockEntity>();
-        be.player = this.player;
-        be.level = this.level + 1;
-        be.isLocked = false;
+            BlockEntity be = spawned.GetComponent<BlockEntity>();
+            be.player = this.player;
+            be.level = this.level + 1;
+            be.isLocked = false;
 
-        this.player.AddScore((int)(250f * be.lvlFactor));
+            be.EnableCollision();
+        }
 
-        be.EnableCollision();
+        this.player.AddScore((int)(250f * nLvlFactor));
 
         GameObject particles = Instantiate(this.player.theme.mergeParticle, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
 
         ParticleSystem ps = particles.GetComponent<ParticleSystem>();
         ParticleSystem.MainModule psM = ps.main;
         psM.startColor = this.player.theme.colorForLvl(this.level);
-
-        be.enabled = true;
 
         Destroy(n.gameObject);
         Destroy(this.gameObject);
