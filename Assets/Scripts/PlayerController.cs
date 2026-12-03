@@ -5,10 +5,12 @@ public class PlayerController : MonoBehaviour
 {
     [Header("Player globals")]
     [SerializeField] private int score = 0;
+    private int maxScore = 0;
     public ThemeData theme;
 
     [Header("Ui")]
     [SerializeField] private Text scoreText;
+    [SerializeField] private Text maxScoreText;
 
     [Header("Ui/Defeat screen")]
     [SerializeField] private GameObject defeatScreen;
@@ -19,11 +21,22 @@ public class PlayerController : MonoBehaviour
 
     public bool isDefeated { get; private set; }
 
+    void Start()
+    {
+        this.maxScore = PlayerPrefs.GetInt("player.score.max", 0);
+        this.maxScoreText.text = this.maxScore.ToString();
+    }
+
     public void AddScore(int score)
     {
         this.score += score;
 
         scoreText.text = this.score.ToString();
+
+        if (this.maxScore < this.score)
+        {
+            this.TrySaveMaxScore();
+        }
     }
     
     public float upperBound
@@ -34,6 +47,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    [ContextMenu("call_defeat")]
     public void Defeat()
     {
         this.isDefeated = true;
@@ -42,5 +56,23 @@ public class PlayerController : MonoBehaviour
         this.defeatScoreText.text = this.score.ToString();
 
         this.scoreText.gameObject.SetActive(false);
+        this.maxScoreText.gameObject.SetActive(false);
+
+        this.TrySaveMaxScore();
+    }
+
+    [ContextMenu("reset_max_score")]
+    private void ResetMaxScore()
+    {
+        PlayerPrefs.DeleteKey("player.score.max");
+    }
+
+    private void TrySaveMaxScore()
+    {
+        if (this.score <= this.maxScore) return;
+
+        PlayerPrefs.SetInt("player.score.max", this.score);
+        this.maxScore = this.score;
+        this.maxScoreText.text = this.score.ToString();
     }
 }
