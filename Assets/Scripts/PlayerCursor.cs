@@ -13,14 +13,12 @@ public class PlayerCursor : MonoBehaviour
 
     private float nextUse;
 
-    public ThemeData theme;
-
     [SerializeField] private Transform cursorLimiterL;
     [SerializeField] private Transform cursorLimiterR;
 
     void Start()
     {
-        Camera.main.backgroundColor = this.theme.bgColor;
+        Camera.main.backgroundColor = this.player.theme.bgColor;
 
         this.SpawnNextBlock();
     }
@@ -63,11 +61,11 @@ public class PlayerCursor : MonoBehaviour
 
     void SpawnNextBlock()
     {    
-        GameObject spawned = Instantiate(this.theme.block, this.transform.position, Quaternion.identity, this.transform) as GameObject;
+        GameObject spawned = Instantiate(this.player.theme.block, this.transform.position, Quaternion.identity, this.transform) as GameObject;
 
         BlockEntity be = spawned.GetComponent<BlockEntity>();
         be.SetPlayer(this.player);
-        be.level = Random.Range(0, this.theme.randomLvlMax);
+        be.level = Random.Range(0, this.player.theme.randomLvlMax);
 
         be.Lock();
         be.DisableCollision();
@@ -82,7 +80,7 @@ public class PlayerCursor : MonoBehaviour
     { 
         if (this.currentBlock == null) { return; }
 
-        this.currentBlock.transform.parent = this.transform.parent;
+        this.currentBlock.transform.parent = this.player.blocksRoot;
 
         BlockEntity be = this.currentBlock.GetComponent<BlockEntity>();
 
@@ -92,7 +90,7 @@ public class PlayerCursor : MonoBehaviour
         be.EnableCollision();
         be.Unlock();
 
-        this.player.AddScore((int)(100f * ((float)(be.level + 1) / (float)(this.theme.maxLevel + 1))));
+        this.player.AddScore((int)(100f * ((float)(be.level + 1) / (float)(this.player.theme.maxLevel + 1))));
 
         this.currentBlock = null;
     }

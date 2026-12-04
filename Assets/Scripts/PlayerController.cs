@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,11 +19,14 @@ public class PlayerController : MonoBehaviour
 
     [Header("Map")]
     [SerializeField] private Transform bound;
+    [SerializeField] public Transform blocksRoot;
 
     public bool isDefeated { get; private set; }
 
     void Start()
     {
+        this.defeatScreen.SetActive(false);
+
         this.maxScore = PlayerPrefs.GetInt("player.score.max", 0);
         this.maxScoreText.text = this.maxScore.ToString();
     }
@@ -31,7 +35,7 @@ public class PlayerController : MonoBehaviour
     {
         this.score += score;
 
-        scoreText.text = this.score.ToString();
+        this.scoreText.text = this.score.ToString();
 
         if (this.maxScore < this.score)
         {
