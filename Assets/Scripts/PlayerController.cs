@@ -19,38 +19,28 @@ public class PlayerController: MonoBehaviour {
     public bool isDefeated { get; private set; }
 
     void Start() {
-        this.defeatScreen.SetActive(false);
-
-        this.maxScore = PlayerPrefs.GetInt("player.score.max", 0);
-        this.maxScoreText.text = this.maxScore.ToString();
-    }
-
-    public void AddScore(int score) {
-        this.score += score;
-
-        this.scoreText.text = this.score.ToString();
-
-        if (this.maxScore < this.score)
-        {
-            this.TrySaveMaxScore();
-        }
+        this.ResetState();
     }
     
 
-    [ContextMenu("call_defeat")]
-    public void CallDefeat() {
+    [ContextMenu("Defeat")]
+    public void Defeat() {
         this.isDefeated = true;
 
-        this.defeatScreen.SetActive(true);
-        this.defeatScoreText.text = this.score.ToString();
-
-        this.scoreText.gameObject.SetActive(false);
-        this.maxScoreText.gameObject.SetActive(false);
+        this.SetDefeatUi(true);
 
         this.TrySaveMaxScore();
     }
 
-    [ContextMenu("reset_max_score")]
+    [ContextMenu("RestoreDefeated")]
+    public void RestoreDefeated() { 
+        if (!this.isDefeated) {  return; }
+
+        this.isDefeated = false;
+        this.SetDefeatUi(false);
+    }
+
+    [ContextMenu("ResetMaxScore")]
     private void ResetMaxScore() {
         PlayerPrefs.DeleteKey("player.score.max");
     }
@@ -59,8 +49,41 @@ public class PlayerController: MonoBehaviour {
         if (this.score <= this.maxScore) return;
 
         PlayerPrefs.SetInt("player.score.max", this.score);
+
         this.maxScore = this.score;
         this.maxScoreText.text = this.score.ToString();
     }
 
+    private void LoadMaxScore() {
+        this.maxScore = PlayerPrefs.GetInt("player.score.max", 0);
+        this.maxScoreText.text = this.maxScore.ToString();
+    }
+
+    public void AddScore(int score)
+    {
+        this.score += score;
+        this.scoreText.text = this.score.ToString();
+
+        this.TrySaveMaxScore();
+    }
+
+    [ContextMenu("ResetState")]
+    public void ResetState() {
+        this.score = 0;
+        this.scoreText.text = this.score.ToString();
+
+        this.LoadMaxScore();
+        this.SetDefeatUi(false);
+    }
+
+    private void SetDefeatUi(bool defeated) {
+        this.defeatScreen.SetActive(defeated);
+        
+        if (defeated) { 
+            this.defeatScoreText.text = this.score.ToString();
+        }
+
+        this.scoreText.gameObject.SetActive(!defeated);
+        this.maxScoreText.gameObject.SetActive(!defeated);
+    }
 }

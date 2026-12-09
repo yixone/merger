@@ -5,7 +5,10 @@ public class GameMap: MonoBehaviour {
     [SerializeField] private Transform blocksBound;
     [SerializeField] private Transform blocksRoot;
 
+    [field:SerializeField]
     public bool blocksLifecycleEnabled { get; private set; } = true;
+
+    [field:SerializeField]
     public bool blocksSpawnEnabled { get; private set; } = true;
 
     [Header("Theme")]
@@ -13,6 +16,24 @@ public class GameMap: MonoBehaviour {
 
     [Header("Player")]
     [SerializeField] private PlayerController playerController;
+
+    [ContextMenu("Restart")]
+    public void Restart() {
+        this.CleanupMap();
+        this.player.ResetState();
+
+        this.EnableBlocksSpawn();
+        this.EnableBlocksUpdate();
+    }
+
+    [ContextMenu("RestartWithState")]
+    public void RestartWithState() {
+        this.CleanupMapBound();
+        this.player.RestoreDefeated();
+
+        this.EnableBlocksSpawn();
+        this.EnableBlocksUpdate();
+    }
 
     /// <summary>
     /// Clears the map, removing all blocks from it

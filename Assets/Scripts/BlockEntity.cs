@@ -36,18 +36,20 @@ public class BlockEntity: MonoBehaviour {
     }
 
     private void FixedUpdate() {
-        if (this.transform.position.y <= this.map.upperMapBound - (this.transform.localScale.y / 3)) return;
+        if (this.transform.position.y + (this.transform.localScale.y / 4) <= this.map.upperMapBound) return;
 
         if (isLocked || this.map.player.isDefeated) return;
 
-        if (this.prevPos == null)
-        {
+        if (this.prevPos == null) {
             this.prevPos = this.transform.position;
             return;
         }
 
         if (this.prevPos == (Vector2)this.transform.position) {
-            this.map.player.CallDefeat();
+            this.map.player.Defeat();
+            this.map.DisableBlocksSpawn();
+            this.map.DisableBlocksUpdate();
+
             SpriteRenderer sr = this.GetComponentInChildren<SpriteRenderer>();
             sr.color = Color.softRed;
             Instantiate(this.map.theme.defeatParticle, this.transform);
@@ -57,16 +59,14 @@ public class BlockEntity: MonoBehaviour {
     }
 
     private void OnTriggerEnter2D(Collider2D collision) {
-        if (collision == null || this.isLocked)
-        {
+        if (collision == null || this.isLocked || !this.map.blocksLifecycleEnabled) {
             return;
         }
 
         this.isLocked = true;
 
         BlockEntity n = collision.GetComponent<BlockEntity>();
-        if (n == null || n.isLocked || n.level != this.level)
-        {
+        if (n == null || n.isLocked || n.level != this.level) {
             this.isLocked = false;
             return;
         }
