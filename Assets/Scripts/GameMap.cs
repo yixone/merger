@@ -16,14 +16,33 @@ public class GameMap: MonoBehaviour {
 
     [Header("Player")]
     [SerializeField] private PlayerController playerController;
+    public int currentCursorLvl { get; private set; }
+    public int nextCursorLvl { get; private set; }
+
+    private void Start() {
+        this.ResetCursorLvl();
+    }
+
+    public void UpdateCursorLvl() {
+        this.currentCursorLvl = this.nextCursorLvl;
+        this.nextCursorLvl = this.theme.RandomLvl();
+    }
+
+    public void ResetCursorLvl() { 
+        this.currentCursorLvl = 0;
+        this.nextCursorLvl = this.theme.RandomLvl();
+    }
 
     [ContextMenu("Restart")]
     public void Restart() {
         this.CleanupMap();
-        this.player.ResetState();
 
         this.EnableBlocksSpawn();
         this.EnableBlocksUpdate();
+
+        this.ResetCursorLvl();
+
+        this.player.ResetState();
     }
 
     [ContextMenu("RestartWithState")]
@@ -41,6 +60,7 @@ public class GameMap: MonoBehaviour {
     [ContextMenu("CleanupMap")]
     public void CleanupMap() {
         foreach (BlockEntity block in this.innerBlocks) {
+            block.Lock();
             block.DestroyAnimated();
         }
     }
@@ -56,6 +76,7 @@ public class GameMap: MonoBehaviour {
                 continue;
             }
 
+            block.Lock();
             block.DestroyAnimated();
         }
     }

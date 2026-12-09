@@ -72,6 +72,8 @@ public class PlayerController: MonoBehaviour {
         this.score = 0;
         this.scoreText.text = this.score.ToString();
 
+        this.isDefeated = false;
+
         this.LoadMaxScore();
         this.SetDefeatUi(false);
     }

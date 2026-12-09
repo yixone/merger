@@ -8,8 +8,9 @@ public class BlockEntity: MonoBehaviour {
     private const float MIN_MASS = 5f;
     private const float MAX_MASS = 100f;
 
+    [Header("State")]
     public int level { get; private set; } = 0;
-    private bool isLocked = false;
+    [SerializeField] private bool isLocked = false;
     private Vector2 prevPos;
 
     private GameMap map;
@@ -19,8 +20,7 @@ public class BlockEntity: MonoBehaviour {
 
 
     void Start() {
-        if (this.level > this.map.theme.maxLevel)
-        {
+        if (this.level > this.map.theme.maxLevel) {
             Destroy(this.gameObject);
             return;
         }
@@ -36,9 +36,8 @@ public class BlockEntity: MonoBehaviour {
     }
 
     private void FixedUpdate() {
-        if (this.transform.position.y + (this.transform.localScale.y / 4) <= this.map.upperMapBound) return;
-
         if (isLocked || this.map.player.isDefeated) return;
+        if (this.transform.position.y + (this.transform.localScale.y / 4) <= this.map.upperMapBound) return;
 
         if (this.prevPos == null) {
             this.prevPos = this.transform.position;
@@ -76,18 +75,15 @@ public class BlockEntity: MonoBehaviour {
         Vector3 meanPos = new Vector3((this.transform.position.x + n.transform.position.x) / 2, (this.transform.position.y + n.transform.position.y) / 2, 1);
 
         float nLvlFactor = (float)(n.level + 1) / (float)this.map.theme.maxLevel;
-        if (n.level + 1 <= this.map.theme.maxLevel)
-        {
+        if (n.level + 1 <= this.map.theme.maxLevel) {
             GameObject spawned = Instantiate(this.map.theme.block, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
 
             BlockEntity be = spawned.GetComponent<BlockEntity>();
+
+            be.EnableCollision();
             be.map = this.map;
             be.level = this.level + 1;
             be.isLocked = false;
-
-            be.EnableCollision();
-
-            
         }
 
         this.map.player.AddScore((int)(250f * nLvlFactor));

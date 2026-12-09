@@ -7,9 +7,7 @@ public class PlayerCursor : MonoBehaviour {
 
     [SerializeField] private GameMap map;
     [SerializeField] private Transform nextBlockPreviewRoot;
-    private int nextBlockLevel = 0;
-
-    private GameObject currentBlock;
+    private BlockEntity currentBlock;
     private float limiterShift;
 
     private float nextUse;
@@ -18,12 +16,10 @@ public class PlayerCursor : MonoBehaviour {
     [SerializeField] private Transform cursorLimiterR;
 
     void PrepareNextBlock() {
-        this.nextBlockLevel = this.map.theme.RandomLvl();
-
         BlockEntity activeDisplay = this.nextBlockPreviewRoot.GetComponentInChildren<BlockEntity>();
 
         if (activeDisplay != null) {
-            if (activeDisplay.level == this.nextBlockLevel) { return; }
+            if (activeDisplay.level == this.map.nextCursorLvl) { return; }
 
             activeDisplay.DestroyAnimated();
         }
@@ -32,7 +28,7 @@ public class PlayerCursor : MonoBehaviour {
 
         BlockEntity be = spawned.GetComponent<BlockEntity>();
         be.SetMap(this.map);
-        be.SetLevel(this.nextBlockLevel);
+        be.SetLevel(this.map.nextCursorLvl);
 
         be.Lock();
         be.DisableCollision();
@@ -49,7 +45,12 @@ public class PlayerCursor : MonoBehaviour {
 
     void Update() {
         if (!this.map.blocksSpawnEnabled) {
-            if (this.currentBlock != null) Destroy(this.currentBlock);
+            if (this.currentBlock != null) this.currentBlock.DestroyAnimated();
+            BlockEntity activeDisplay = this.nextBlockPreviewRoot.GetComponentInChildren<BlockEntity>();
+            if (activeDisplay != null) {
+                activeDisplay.DestroyAnimated();
+            }
+
             return;
         }
 
@@ -71,8 +72,7 @@ public class PlayerCursor : MonoBehaviour {
     void HandleMouseMove() {
         Vector2 mousePos = (Vector2)Camera.main.ScreenToWorldPoint(Mouse.current.position.value);
 
-        if (this.currentBlock != null)
-        {
+        if (this.currentBlock != null) {
             this.limiterShift = Mathf.Lerp(this.limiterShift, this.currentBlock.transform.localScale.x / 2, Time.deltaTime * 25f);
         }
 
@@ -82,7 +82,7 @@ public class PlayerCursor : MonoBehaviour {
     }
 
     void SpawnNextBlock() {
-        int level = this.nextBlockLevel;
+        int level = this.map.currentCursorLvl;
         this.PrepareNextBlock();
 
         GameObject spawned = Instantiate(this.map.theme.block, this.transform.position, Quaternion.identity, this.transform);
@@ -97,7 +97,7 @@ public class PlayerCursor : MonoBehaviour {
         Rigidbody2D rb = spawned.GetComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Static;
 
-        this.currentBlock = spawned;
+        this.currentBlock = be;
     }
 
     void DropCurrentBlock() { 
@@ -105,16 +105,16 @@ public class PlayerCursor : MonoBehaviour {
 
         this.currentBlock.transform.parent = this.map.blocksParent;
 
-        BlockEntity be = this.currentBlock.GetComponent<BlockEntity>();
-
         Rigidbody2D rb = this.currentBlock.GetComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Dynamic;
 
-        be.EnableCollision();
-        be.Unlock();
+        this.currentBlock.EnableCollision();
+        this.currentBlock.Unlock();
 
-        this.map.player.AddScore((int)(100f * ((float)(be.level + 1) / (float)(this.map.theme.maxLevel + 1))));
+        this.map.player.AddScore((int)(100f * ((float)(this.currentBlock.level + 1) / (float)(this.map.theme.maxLevel + 1))));
 
         this.currentBlock = null;
+
+        this.map.UpdateCursorLvl();
     }
 }
