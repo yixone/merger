@@ -2,11 +2,10 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerCursor : MonoBehaviour
-{
+public class PlayerCursor : MonoBehaviour {
     private const float cooldown = 0.25f;
 
-    [SerializeField] private PlayerController player;
+    [SerializeField] private GameMap map;
 
     private GameObject currentBlock;
     private float limiterShift;
@@ -16,21 +15,19 @@ public class PlayerCursor : MonoBehaviour
     [SerializeField] private Transform cursorLimiterL;
     [SerializeField] private Transform cursorLimiterR;
 
-    void Start()
-    {
-        Camera.main.backgroundColor = this.player.theme.bgColor;
+    void Start() {
+        Camera.main.backgroundColor = this.map.theme.bgColor;
 
         this.SpawnNextBlock();
     }
 
-    void Update() 
-    {
-        if (this.player.isDefeated) {
+    void Update() {
+        if (!this.map.blocksSpawnEnabled) {
             if (this.currentBlock != null) Destroy(this.currentBlock);
             return;
         }
 
-        this.HandleMove();
+        this.HandleMouseMove();
 
         if (Time.time < nextUse) { return; }
 
@@ -45,8 +42,7 @@ public class PlayerCursor : MonoBehaviour
         }
     }
 
-    void HandleMove()
-    {
+    void HandleMouseMove() {
         Vector2 mousePos = (Vector2)Camera.main.ScreenToWorldPoint(Mouse.current.position.value);
 
         if (this.currentBlock != null)
@@ -59,13 +55,12 @@ public class PlayerCursor : MonoBehaviour
         this.transform.position = new Vector3(xPos, this.transform.position.y, this.transform.position.z);
     }
 
-    void SpawnNextBlock()
-    {    
-        GameObject spawned = Instantiate(this.player.theme.block, this.transform.position, Quaternion.identity, this.transform) as GameObject;
+    void SpawnNextBlock() {    
+        GameObject spawned = Instantiate(this.map.theme.block, this.transform.position, Quaternion.identity, this.transform) as GameObject;
 
         BlockEntity be = spawned.GetComponent<BlockEntity>();
-        be.SetPlayer(this.player);
-        be.level = Random.Range(0, this.player.theme.randomLvlMax);
+        be.SetMap(this.map);
+        be.SetLevel(this.map.theme.RandomLvl());
 
         be.Lock();
         be.DisableCollision();
@@ -76,11 +71,10 @@ public class PlayerCursor : MonoBehaviour
         this.currentBlock = spawned;
     }
 
-    void DropCurrentBlock()
-    { 
+    void DropCurrentBlock() { 
         if (this.currentBlock == null) { return; }
 
-        this.currentBlock.transform.parent = this.player.blocksRoot;
+        this.currentBlock.transform.parent = this.map.blocksParent;
 
         BlockEntity be = this.currentBlock.GetComponent<BlockEntity>();
 
@@ -90,7 +84,7 @@ public class PlayerCursor : MonoBehaviour
         be.EnableCollision();
         be.Unlock();
 
-        this.player.AddScore((int)(100f * ((float)(be.level + 1) / (float)(this.player.theme.maxLevel + 1))));
+        this.map.player.AddScore((int)(100f * ((float)(be.level + 1) / (float)(this.map.theme.maxLevel + 1))));
 
         this.currentBlock = null;
     }

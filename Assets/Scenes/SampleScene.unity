@@ -749,6 +749,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 424227732}
+  - component: {fileID: 424227733}
   m_Layer: 0
   m_Name: MapContainer
   m_TagString: Untagged
@@ -777,6 +778,22 @@ Transform:
   - {fileID: 2000049077}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &424227733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 424227731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48a71cdadf02ebb43a60373f37408714, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameMap
+  blocksBound: {fileID: 98494720}
+  blocksRoot: {fileID: 2000049077}
+  activeTheme: {fileID: 11400000, guid: 1b985bfb7f7c36047ba969a090dbec03, type: 2}
+  playerController: {fileID: 824166429}
 --- !u!1 &481330284
 GameObject:
   m_ObjectHideFlags: 0
@@ -1323,12 +1340,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   score: 0
-  theme: {fileID: 11400000, guid: 1b985bfb7f7c36047ba969a090dbec03, type: 2}
   scoreText: {fileID: 481330286}
   maxScoreText: {fileID: 1625685707}
   defeatScreen: {fileID: 273422485}
   defeatScoreText: {fileID: 2140693150}
-  bound: {fileID: 98494720}
 --- !u!4 &824166430
 Transform:
   m_ObjectHideFlags: 0
@@ -2362,11 +2377,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be3072c06a8f2f04a96e678e6f0bed06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCursor
-  player: {fileID: 824166429}
-  theme: {fileID: 11400000, guid: 1b985bfb7f7c36047ba969a090dbec03, type: 2}
+  map: {fileID: 424227733}
   cursorLimiterL: {fileID: 1946563829}
   cursorLimiterR: {fileID: 624500930}
-  blocksRoot: {fileID: 2000049077}
 --- !u!1 &2020526864
 GameObject:
   m_ObjectHideFlags: 0
