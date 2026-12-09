@@ -6,6 +6,8 @@ public class PlayerCursor : MonoBehaviour {
     private const float cooldown = 0.25f;
 
     [SerializeField] private GameMap map;
+    [SerializeField] private Transform nextBlockPreviewRoot;
+    private int nextBlockLevel = 0;
 
     private GameObject currentBlock;
     private float limiterShift;
@@ -14,6 +16,30 @@ public class PlayerCursor : MonoBehaviour {
 
     [SerializeField] private Transform cursorLimiterL;
     [SerializeField] private Transform cursorLimiterR;
+
+    void PrepareNextBlock() {
+        this.nextBlockLevel = this.map.theme.RandomLvl();
+
+        BlockEntity activeDisplay = this.nextBlockPreviewRoot.GetComponentInChildren<BlockEntity>();
+
+        if (activeDisplay != null) {
+            if (activeDisplay.level == this.nextBlockLevel) { return; }
+
+            activeDisplay.DestroyAnimated();
+        }
+
+        GameObject spawned = Instantiate(this.map.theme.block,this.nextBlockPreviewRoot);
+
+        BlockEntity be = spawned.GetComponent<BlockEntity>();
+        be.SetMap(this.map);
+        be.SetLevel(this.nextBlockLevel);
+
+        be.Lock();
+        be.DisableCollision();
+
+        Rigidbody2D rb = spawned.GetComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Static;
+    }
 
     void Start() {
         Camera.main.backgroundColor = this.map.theme.bgColor;
@@ -55,12 +81,15 @@ public class PlayerCursor : MonoBehaviour {
         this.transform.position = new Vector3(xPos, this.transform.position.y, this.transform.position.z);
     }
 
-    void SpawnNextBlock() {    
-        GameObject spawned = Instantiate(this.map.theme.block, this.transform.position, Quaternion.identity, this.transform) as GameObject;
+    void SpawnNextBlock() {
+        int level = this.nextBlockLevel;
+        this.PrepareNextBlock();
+
+        GameObject spawned = Instantiate(this.map.theme.block, this.transform.position, Quaternion.identity, this.transform);
 
         BlockEntity be = spawned.GetComponent<BlockEntity>();
         be.SetMap(this.map);
-        be.SetLevel(this.map.theme.RandomLvl());
+        be.SetLevel(level);
 
         be.Lock();
         be.DisableCollision();

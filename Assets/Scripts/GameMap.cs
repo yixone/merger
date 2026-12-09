@@ -41,7 +41,7 @@ public class GameMap: MonoBehaviour {
     [ContextMenu("CleanupMap")]
     public void CleanupMap() {
         foreach (BlockEntity block in this.innerBlocks) {
-            Destroy(block.gameObject);
+            block.DestroyAnimated();
         }
     }
 
@@ -56,7 +56,7 @@ public class GameMap: MonoBehaviour {
                 continue;
             }
 
-            Destroy(block.gameObject);
+            block.DestroyAnimated();
         }
     }
 

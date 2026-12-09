@@ -86,6 +86,8 @@ public class BlockEntity: MonoBehaviour {
             be.isLocked = false;
 
             be.EnableCollision();
+
+            
         }
 
         this.map.player.AddScore((int)(250f * nLvlFactor));
@@ -96,8 +98,13 @@ public class BlockEntity: MonoBehaviour {
         ParticleSystem.MainModule psM = ps.main;
         psM.startColor = this.map.theme.ColorForLvl(this.level);
 
-        Destroy(n.gameObject);
-        Destroy(this.gameObject);
+        if (n.level + 1 > this.map.theme.maxLevel) {
+            n.DestroyAnimated();
+            this.DestroyAnimated();
+        } else {
+            Destroy(n.gameObject);
+            Destroy(this.gameObject);
+        }
     }
 
     public void SetLevel(int level) { this.level = level; }
@@ -110,10 +117,6 @@ public class BlockEntity: MonoBehaviour {
         this.collision.SetActive(false);
     }
 
-    //public void SetPlayer(PlayerController player)
-    //{
-    //    this.player = player;
-    //}
 
     public void SetMap(GameMap map) { 
         this.map = map;
@@ -129,5 +132,17 @@ public class BlockEntity: MonoBehaviour {
 
     public float lvlFactor {
         get { return (float)this.level / (float)this.map.theme.maxLevel; }
+    }
+
+    public void DestroyAnimated() {
+        Animator anim = this.GetComponent<Animator>();
+
+        if (anim == null) return;
+        anim.SetTrigger("OnDestroyAnimated");
+
+    }
+
+    void Destroy() {
+        Destroy(this.gameObject);
     }
 }
