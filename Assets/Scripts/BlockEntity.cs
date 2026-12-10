@@ -17,6 +17,22 @@ public class BlockEntity: MonoBehaviour {
 
     [Header("Components refs")]
     [SerializeField] private GameObject collision;
+    [SerializeField] private Rigidbody2D rigidbody;
+    [SerializeField] private SpriteRenderer sprite;
+
+
+    void InitLevel() {
+        SpriteRenderer sr = this.GetComponentInChildren<SpriteRenderer>();
+        sr.sprite = this.map.theme.SpriteForLvl(this.level);
+        this.sprite = sr;
+
+        float scale = MIN_SCALE + ((MAX_SCALE - MIN_SCALE) * this.lvlFactor);
+        this.transform.localScale = new Vector3(scale, scale, 1);
+
+        Rigidbody2D rb = this.GetComponent<Rigidbody2D>();
+        rb.mass = MIN_MASS + ((MAX_MASS - MIN_MASS) * (float)System.Math.Pow(this.lvlFactor, 2));
+        this.rigidbody = rb;
+    }
 
 
     void Start() {
@@ -25,19 +41,12 @@ public class BlockEntity: MonoBehaviour {
             return;
         }
 
-        SpriteRenderer sr = this.GetComponentInChildren<SpriteRenderer>();
-        sr.sprite = this.map.theme.SpriteForLvl(this.level);
-
-        float scale = MIN_SCALE + ((MAX_SCALE - MIN_SCALE) * this.lvlFactor);
-        this.transform.localScale = new Vector3(scale, scale, 1);
-
-        Rigidbody2D rb = this.GetComponent<Rigidbody2D>();
-        rb.mass = MIN_MASS + ((MAX_MASS - MIN_MASS) * (float)System.Math.Pow(this.lvlFactor, 2));
+        this.InitLevel();
     }
 
     private void FixedUpdate() {
         if (isLocked || this.map.player.isDefeated) return;
-        if (this.transform.position.y + (this.transform.localScale.y / 4) <= this.map.upperMapBound) return;
+        if (this.transform.position.y + (this.transform.localScale.y / 2) <= this.map.upperMapBound) return;
 
         if (this.prevPos == null) {
             this.prevPos = this.transform.position;
@@ -46,12 +55,12 @@ public class BlockEntity: MonoBehaviour {
 
         if (this.prevPos == (Vector2)this.transform.position) {
             this.map.player.Defeat();
+
+            this.sprite.color = Color.softRed;
+            Instantiate(this.map.theme.defeatParticle, this.transform);
+
             this.map.DisableBlocksSpawn();
             this.map.DisableBlocksUpdate();
-
-            SpriteRenderer sr = this.GetComponentInChildren<SpriteRenderer>();
-            sr.color = Color.softRed;
-            Instantiate(this.map.theme.defeatParticle, this.transform);
         }
 
         this.prevPos = this.transform.position;
@@ -73,18 +82,7 @@ public class BlockEntity: MonoBehaviour {
         n.isLocked = true;
 
         Vector3 meanPos = new Vector3((this.transform.position.x + n.transform.position.x) / 2, (this.transform.position.y + n.transform.position.y) / 2, 1);
-
         float nLvlFactor = (float)(n.level + 1) / (float)this.map.theme.maxLevel;
-        if (n.level + 1 <= this.map.theme.maxLevel) {
-            GameObject spawned = Instantiate(this.map.theme.block, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
-
-            BlockEntity be = spawned.GetComponent<BlockEntity>();
-
-            be.EnableCollision();
-            be.map = this.map;
-            be.level = this.level + 1;
-            be.isLocked = false;
-        }
 
         this.map.player.AddScore((int)(250f * nLvlFactor));
 
@@ -94,13 +92,37 @@ public class BlockEntity: MonoBehaviour {
         ParticleSystem.MainModule psM = ps.main;
         psM.startColor = this.map.theme.ColorForLvl(this.level);
 
-        if (n.level + 1 > this.map.theme.maxLevel) {
+        if (n.level + 1 <= this.map.theme.maxLevel) {
+            //GameObject spawned = Instantiate(this.map.theme.block, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
+
+            //BlockEntity be = spawned.GetComponent<BlockEntity>();
+
+            //be.EnableCollision();
+            //be.map = this.map;
+            //be.level = this.level + 1;
+            //be.isLocked = false;
+
+            this.transform.position = meanPos;
+            this.transform.rotation = new Quaternion(0, 0,0, 0);
+            this.level++;
+
+            this.Unlock();
+            this.InitLevel();
+
+            Destroy(n.gameObject);
+
+            Animator anim = this.GetComponent<Animator>();
+
+            if (anim == null) return;
+            anim.ResetControllerState();
+        } else {
             n.DestroyAnimated();
             this.DestroyAnimated();
-        } else {
-            Destroy(n.gameObject);
-            Destroy(this.gameObject);
         }
+    }
+
+    private void OnTriggerStay2D(Collider2D collision) {
+        this.OnTriggerEnter2D(collision);
     }
 
     public void SetLevel(int level) { this.level = level; }
