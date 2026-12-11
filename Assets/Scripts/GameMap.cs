@@ -16,6 +16,8 @@ public class GameMap: MonoBehaviour {
 
     [Header("Player")]
     [SerializeField] private PlayerController playerController;
+    [field: SerializeField]
+    public LanguageData lang { get; private set; }
     public int currentCursorLvl { get; private set; }
     public int nextCursorLvl { get; private set; }
 
