@@ -5,10 +5,12 @@ using UnityEngine.UI;
 public class PlayerController: MonoBehaviour {
     [Header("Player globals")]
     [SerializeField] private int score = 0;
+    [SerializeField] private int blocksSpawned = 0;
     private int maxScore = 0;
 
     [Header("Ui")]
     [SerializeField] private Text scoreText;
+    private Animator scoreTextAnim;
     [SerializeField] private Text maxScoreText;
 
     [Header("Ui/Defeat screen")]
@@ -19,14 +21,17 @@ public class PlayerController: MonoBehaviour {
     public bool isDefeated { get; private set; }
 
     void Start() {
+        Animator scoreAnim = this.scoreText.GetComponent<Animator>();
+        if (scoreAnim != null) { 
+            this.scoreTextAnim = scoreAnim;
+        }
+
         this.ResetState();
     }
-    
 
     [ContextMenu("Defeat")]
     public void Defeat() {
         this.isDefeated = true;
-
         this.SetDefeatUi(true);
 
         this.TrySaveMaxScore();
@@ -59,12 +64,26 @@ public class PlayerController: MonoBehaviour {
         this.maxScoreText.text = this.maxScore.ToString();
     }
 
-    public void AddScore(int score)
-    {
+    public void AddScore(int score) {
         this.score += score;
         this.scoreText.text = this.score.ToString();
 
         this.TrySaveMaxScore();
+    }
+
+    public void AddScoreForBlock(int level) {
+        float c = 1f + ((float)this.blocksSpawned / 35f);
+
+        // Count this as level + 1, because the numbering of levels starts from zero
+        float s = (float)((level + 1) * 100) * c;
+        s -= s % 50f;
+        this.AddScore((int)s);
+
+        this.scoreTextAnim.SetTrigger("Updated");
+    }
+
+    public void IncBlocksCounter() {
+        this.blocksSpawned++;
     }
 
     [ContextMenu("ResetState")]
@@ -76,6 +95,8 @@ public class PlayerController: MonoBehaviour {
 
         this.LoadMaxScore();
         this.SetDefeatUi(false);
+
+        this.blocksSpawned = 0;
     }
 
     private void SetDefeatUi(bool defeated) {

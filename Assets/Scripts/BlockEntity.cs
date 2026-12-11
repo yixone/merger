@@ -82,9 +82,12 @@ public class BlockEntity: MonoBehaviour {
         n.isLocked = true;
 
         Vector3 meanPos = new Vector3((this.transform.position.x + n.transform.position.x) / 2, (this.transform.position.y + n.transform.position.y) / 2, 1);
-        float nLvlFactor = (float)(n.level + 1) / (float)this.map.theme.maxLevel;
 
-        this.map.player.AddScore((int)(250f * nLvlFactor));
+        this.map.player.AddScoreForBlock(this.level + 1);
+        this.map.player.IncBlocksCounter();
+
+        //float nLvlFactor = (float)(n.level + 1) / (float)this.map.theme.maxLevel;
+        //this.map.player.AddScore((int)(250f * nLvlFactor));
 
         GameObject particles = Instantiate(this.map.theme.mergeParticle, meanPos, Quaternion.identity, this.transform.parent) as GameObject;
 

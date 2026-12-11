@@ -97,6 +97,7 @@ public class PlayerCursor : MonoBehaviour {
         Rigidbody2D rb = spawned.GetComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Static;
 
+        this.map.player.IncBlocksCounter();
         this.currentBlock = be;
     }
 
@@ -111,7 +112,8 @@ public class PlayerCursor : MonoBehaviour {
         this.currentBlock.EnableCollision();
         this.currentBlock.Unlock();
 
-        this.map.player.AddScore((int)(100f * ((float)(this.currentBlock.level + 1) / (float)(this.map.theme.maxLevel + 1))));
+        this.map.player.AddScoreForBlock(this.currentBlock.level);
+        //this.map.player.AddScore((int)(100f * ((float)(this.currentBlock.level + 1) / (float)(this.map.theme.maxLevel + 1))));
 
         this.currentBlock = null;
 
