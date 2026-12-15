@@ -16,9 +16,10 @@ public class PlayerController: MonoBehaviour {
     [Header("Ui/Defeat screen")]
     [SerializeField] private GameObject defeatScreen;
     [SerializeField] private Text defeatScoreText;
-
+    [SerializeField] private Button secondChanceButton;
 
     public bool isDefeated { get; private set; }
+    public bool isSecondChanceUsed { get; private set; }
 
     void Start() {
         Animator scoreAnim = this.scoreText.GetComponent<Animator>();
@@ -39,10 +40,15 @@ public class PlayerController: MonoBehaviour {
 
     [ContextMenu("RestoreDefeated")]
     public void RestoreDefeated() { 
-        if (!this.isDefeated) {  return; }
+        if (!this.isDefeated) { return; }
 
         this.isDefeated = false;
         this.SetDefeatUi(false);
+    }
+
+    public void DisableSecondChance() { 
+        this.isSecondChanceUsed = true;
+        this.secondChanceButton.interactable = false;
     }
 
     [ContextMenu("ResetMaxScore")]
@@ -97,6 +103,9 @@ public class PlayerController: MonoBehaviour {
         this.SetDefeatUi(false);
 
         this.blocksSpawned = 0;
+
+        this.isSecondChanceUsed = false;
+        this.secondChanceButton.interactable = true;
     }
 
     private void SetDefeatUi(bool defeated) {

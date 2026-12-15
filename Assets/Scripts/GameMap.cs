@@ -49,6 +49,9 @@ public class GameMap: MonoBehaviour {
 
     [ContextMenu("RestartWithState")]
     public void RestartWithState() {
+        if (this.player.isSecondChanceUsed) { return; }
+        this.player.DisableSecondChance();
+
         this.CleanupMapBound();
         this.player.RestoreDefeated();
 
