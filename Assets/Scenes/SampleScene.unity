@@ -1603,6 +1603,7 @@ MonoBehaviour:
   maxScoreText: {fileID: 1625685707}
   defeatScreen: {fileID: 273422485}
   defeatScoreText: {fileID: 2140693150}
+  secondChanceButton: {fileID: 1114470346}
 --- !u!4 &824166430
 Transform:
   m_ObjectHideFlags: 0

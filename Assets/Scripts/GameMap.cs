@@ -86,6 +86,19 @@ public class GameMap: MonoBehaviour {
         }
     }
 
+    [ContextMenu("CleanupMapRandom")]
+    public void CleanupMapRandom() {
+        foreach (BlockEntity block in this.innerBlocks) {
+            // 50/50 chance
+            if (Random.Range(0, 2) >= 1) {
+                continue;
+            }
+
+            block.Lock();
+            block.DestroyAnimated();
+        }
+    }
+
     /// <summary>
     /// Disables blocks state updates
     /// </summary>
